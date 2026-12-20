@@ -1,0 +1,1 @@
+{"decision":{"approved_total_stroops":1000000,"code":"SIMULATION_ONLY","detail":"No transaction built, signed or sent.","id":"receipt-demo-accepted","status":"would_allow"},"request":{"amount_stroops":1000000,"asset":"XLM-TEST","id":"receipt-demo-accepted","network":"stellar-testnet-simulation","operation":"payment","recipient":"demo-vendor"},"schema":"caillou.demo.v1"}

@@ -1,0 +1,51 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "publisher": "GBWS63UUCN5P2ECLXEQ5SE3MCWFWQBS5VT5IUKBSNAW7VPAL5YWK6KW7",
+  "wasm_sha256": "668c06474d34540b282f2ea04514696165e38e30013942d04fe6b315eee7fd51",
+  "reference": "b3150f26342157006665de91b6b2dbc7e43ee11e905f45f9564d26223782801b",
+  "digest": "dc4d55cd33d8a2e7b40e016dd6cb6028ee4f7b4a1bdbea3187b1d6ab6daefee1",
+  "contract": "CDRYZAMFTEXHKQORHFNUNKNJ2VGJJC7AIWVEVOAJUHTLROLVKFTQ4WPL",
+  "transactions": {
+    "upload": {
+      "hash": "d8c42e219ea632f9f825284401d1a06c5724fa5328eda2cffc14bae37ed4e181",
+      "ledger": 6347463,
+      "status": "SUCCESS"
+    },
+    "create": {
+      "hash": "cb10743ac8193776d7067d16dabdca4f552855b20af0a7063743884c6bf29a6d",
+      "ledger": 6347464,
+      "status": "SUCCESS"
+    },
+    "receipt": {
+      "hash": "71ba7c5aff889b5ccae6bf89c7269ed824d795371dbaee25dd4a4517bdb9e179",
+      "ledger": 6347465,
+      "status": "SUCCESS"
+    },
+    "ttl": {
+      "hash": "b8a7ddd2077144110ab18137b56f6d52ce53e403dba06ace948e3eb0ca8e7ae7",
+      "ledger": 6347474,
+      "status": "SUCCESS"
+    }
+  },
+  "anonymous_read": {
+    "status": "testnet_registry_entry_verified",
+    "snapshot_ledger": 6347474,
+    "ttl": {
+      "instance": {
+        "live_until_ledger": 6697474,
+        "ledgers_left": 350000
+      },
+      "wasm": {
+        "live_until_ledger": 6697474,
+        "ledgers_left": 350000
+      },
+      "receipt": {
+        "live_until_ledger": 6697474,
+        "ledgers_left": 350000
+      }
+    },
+    "claim": "Registry stores an approval fingerprint; no payment or settlement verified."
+  },
+  "test_only": true,
+  "payment_operations": 0
+}

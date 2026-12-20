@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Caillou · Revue des écarts</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#14262b;font:16px/1.5 system-ui,sans-serif}main{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1,h2,p{margin:0 0 .65rem}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.04;letter-spacing:-.05em;max-width:20ch}h2{font-size:1.15rem}.kicker{color:#205857;font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;font-weight:800}nav,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:1.25rem 0}button,.card,.outcome{border:1px solid #809393;border-radius:.65rem;padding:1rem;background:white;min-width:0}button{font:inherit;font-weight:700;text-align:left;min-height:44px;cursor:pointer}button[aria-pressed=true]{color:white;background:#194743}button:focus-visible,a:focus-visible{outline:3px solid #bd5a27;outline-offset:3px}.outcome{border-left:.45rem solid #48666b;background:#e1ecec}.outcome[data-verdict=unbound],.outcome[data-verdict=different]{border-left-color:#a34d12;background:#fff0dd}.outcome[data-verdict=synthetic]{border-left-color:#23806b;background:#dbf3e8}code,li{overflow-wrap:anywhere}a{color:#075953;font-weight:700}footer{margin-top:1rem;color:#385153;font-size:.9rem}@media(max-width:42rem){.grid{grid-template-columns:1fr}}
+</style></head>
+<body><main><header><p class="kicker">Caillou Crypto Lab · Stellar</p><h1>Une approbation n’est pas un paiement.</h1><p>Comparez les pièces d’un dossier sans portefeuille. La seule pièce réelle est une empreinte sur le réseau de test. Les transferts présentés sont fictifs.</p></header>
+<nav aria-label="Scénarios de démonstration" id="scenarios"><button type="button" data-case="anchor" aria-pressed="true">01 · Empreinte seule</button><button type="button" data-case="unbound" aria-pressed="false">02 · Même montant</button><button type="button" data-case="different" aria-pressed="false">03 · Champs différents</button><button type="button" data-case="synthetic" aria-pressed="false">04 · Démo concordante</button></nav>
+<section id="outcome" class="outcome" role="status" aria-atomic="true"><p class="kicker">Verdict</p><h2 id="verdict"></h2><p id="reason"></p></section>
+<div class="grid"><section class="card"><p class="kicker">Stellar Testnet · pièce réelle</p><h2>Empreinte de la décision simulée</h2><p>L’opération <code>ManageData</code> enregistre une empreinte, pas un paiement. Cet écran affiche la pièce déjà vérifiée, sans requête réseau.</p><p><code>dc4d55cd33d8a2e7b40e016dd6cb6028ee4f7b4a1bdbea3187b1d6ab6daefee1</code></p><a href="https://horizon-testnet.stellar.org/transactions/984fee7805412683485b66c3a9129f9fafe473002eb6f5c36a335ebbf48f5f40" rel="noreferrer">Inspecter la transaction testnet</a></section>
+<section class="card"><p class="kicker">Données synthétiques</p><h2>Transfert présenté</h2><p id="claim"></p><p>Une référence déclarée par la pièce ne prouve pas une association.</p></section></div>
+<section class="card"><h2>Comparaison des champs</h2><p>XLM natif n’a pas d’émetteur. Un actif émis appelé « XLM » n’est pas du XLM natif.</p><ul id="details"></ul></section>
+<footer>Démo locale en lecture seule. Aucun paiement, droit de dépenser ou règlement prouvé. Aucun compte, portefeuille ou appel réseau automatique. Stellar Testnet peut être réinitialisé.</footer></main>
+<script>
+'use strict';
+const expected=Object.freeze({ref:'receipt-demo-accepted',network:'Stellar Testnet (simulé)',payee:'demo-vendor',code:'XLM',kind:'natif',issuer:null,stroops:1000000});
+const fixture=(id,changes={})=>Object.freeze({...expected,id,declaredRef:expected.ref,...changes});
+const cases=Object.freeze({anchor:null,unbound:fixture('DEMO-02'),different:fixture('DEMO-03',{payee:'demo-other',kind:'émis',issuer:'issuer-demo-B',stroops:1200000}),synthetic:fixture('DEMO-04')});
+// Separate, built-in demo records. A copied ID or self-asserted association is not a trusted fixture.
+const bindings=new Map([[cases.different,expected.ref],[cases.synthetic,expected.ref]]);
+const checks=[['network','Réseau'],['payee','Destinataire'],['code','Code actif'],['kind','Type actif'],['issuer','Émetteur'],['stroops','Montant']];
+function review(c){
+ if(!c)return ['anchor','Empreinte d’approbation retrouvée ; paiement non prouvé.','L’empreinte publique n’atteste aucun transfert.',[]];
+ const matches=checks.map(([key,label])=>({key,label,same:c[key]===expected[key]}));
+ if(bindings.get(c)!==expected.ref||c.declaredRef!==expected.ref)return ['unbound','Transfert simulé ; aucun lien établi avec cette approbation.','Le montant, le destinataire et la référence déclarée peuvent être identiques sans preuve indépendante.',matches];
+ if(matches.some(x=>!x.same))return ['different','Écart à examiner.','Le registre fictif relie les pièces, mais certains champs diffèrent.',matches];
+ return ['synthetic','Concordance des pièces de la démo.','Le registre fictif relie les pièces et les champs concordent. Aucun règlement réel prouvé.',matches];
+}
+const $=id=>document.getElementById(id);
+const show=(key,value)=>key==='stroops'?new Intl.NumberFormat('fr-FR').format(value)+' stroops':value??'aucun (actif natif)';
+function display(name){
+ const c=Object.hasOwn(cases,name)?cases[name]:null,[kind,title,reason,matches]=review(c);
+ for(const b of $('scenarios').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.case===name));
+ $('outcome').dataset.verdict=kind;$('verdict').textContent=title;$('reason').textContent=reason;
+ $('claim').textContent=c?c.id+' · '+c.declaredRef+' · '+(kind==='unbound'?'sans association indépendante':'association dans un registre fictif'):'Aucun transfert présenté.';
+ $('details').replaceChildren();
+ for(const {key,label,same} of (c?matches:checks.map(([key,label])=>({key,label,same:null})))){
+  const li=document.createElement('li');
+  li.textContent=label+(same===null?' · attendu : '+show(key,expected[key]):same?' · identique : '+show(key,expected[key]):' · DIFFÉRENT : attendu '+show(key,expected[key])+' ; présenté '+show(key,c[key]));
+  $('details').append(li);
+ }
+}
+$('scenarios').addEventListener('click',e=>{const b=e.target.closest('button[data-case]');if(b)display(b.dataset.case);});
+display('anchor');
+</script></body></html>

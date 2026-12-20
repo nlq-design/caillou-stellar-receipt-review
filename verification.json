@@ -1,0 +1,22 @@
+{
+  "network": "Stellar Testnet",
+  "transaction": "https://horizon-testnet.stellar.org/transactions/984fee7805412683485b66c3a9129f9fafe473002eb6f5c36a335ebbf48f5f40",
+  "ledger": 6299044,
+  "timestamp": "2026-12-17T14:47:54Z",
+  "fee_test_stroops": "100",
+  "source_ephemeral_public_account": "GAOOCJKGPRVN2KXUUZNIYX3WVNLA3ZXK37RZZCOYNITDBSUSRKSV542S",
+  "operation": "manage_data",
+  "sha256": "dc4d55cd33d8a2e7b40e016dd6cb6028ee4f7b4a1bdbea3187b1d6ab6daefee1",
+  "account_data": "https://horizon-testnet.stellar.org/accounts/GAOOCJKGPRVN2KXUUZNIYX3WVNLA3ZXK37RZZCOYNITDBSUSRKSV542S/data/caillou.demo.v1",
+  "memo": "caillou-testnet-only",
+  "excluded_request_local_decision": {
+    "id": "receipt-demo-denied",
+    "status": "blocked",
+    "code": "RECIPIENT_DENIED",
+    "detail": "Recipient is not on the demo allowlist.",
+    "approved_total_stroops": 1000000
+  },
+  "payment_operations": 0,
+  "real_money_spent": 0,
+  "limitations": "Proves the testnet anchor matches a local simulated decision, not onchain enforcement."
+}

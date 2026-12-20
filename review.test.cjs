@@ -1,0 +1,37 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const crypto = require('node:crypto');
+const path = require('node:path');
+const read = f => fs.readFileSync(path.join(__dirname,f));
+const elements = new Map();
+const el = () => ({textContent:'',dataset:{},children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)}});
+const get = id => { if (!elements.has(id))elements.set(id,el()); return elements.get(id); };
+const names=['anchor','unbound','different','synthetic'];
+const buttons=names.map(name=>({dataset:{case:name},setAttribute(key,value){this[key]=value},closest(){return this}}));
+let click;
+get('scenarios').querySelectorAll=()=>buttons;
+get('scenarios').addEventListener=(type,fn)=>{ assert.equal(type,'click');click=fn; };
+const context=vm.createContext({document:{getElementById:get,createElement:el}});
+const html=read('review.html').toString();
+vm.runInContext(html.match(/<script>([\s\S]+)<\/script>/)[1],context);
+assert.equal(get('outcome').dataset.verdict,'anchor');
+assert.match(get('verdict').textContent,/paiement non prouvé/);
+for (const b of buttons){
+ click({target:b});
+ assert.equal(get('outcome').dataset.verdict,b.dataset.case);
+ assert.equal(buttons.filter(x=>x['aria-pressed']==='true').length,1);
+}
+click({target:buttons[1]});
+assert.match(get('verdict').textContent,/aucun lien/);
+assert.ok(get('details').children.every(x=>x.textContent.includes('identique')));
+click({target:buttons[2]});
+assert.deepEqual(get('details').children.filter(x=>x.textContent.includes('DIFFÉRENT')).map(x=>x.textContent.split(' · ')[0]),['Destinataire','Type actif','Émetteur','Montant']);
+click({target:buttons[3]});
+assert.match(get('reason').textContent,/Aucun règlement réel/);
+assert.equal(vm.runInContext('review({...cases.synthetic})[0]',context),'unbound');
+const record=JSON.parse(read('verification.json'));
+assert.equal(crypto.createHash('sha256').update(read('receipt.json')).digest('hex'),record.sha256);
+assert.ok(html.includes(record.sha256)&&html.includes(record.transaction));
+assert.equal(record.payment_operations,0);
+console.log('4/4 click paths; untrusted copy rejected; archived receipt and digest match.');
